@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARYU Study Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0c10; --bg2:#10141c; --bg3:#161b26; --card:#1a2030;
+    --border:#ffffff10; --accent:#4f8ef7; --accent2:#7c3aed;
+    --gold:#f59e0b; --green:#10b981; --red:#ef4444;
+    --text:#e2e8f0; --muted:#64748b;
+    --font-head:'Syne',sans-serif; --font-body:'DM Sans',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,12,16,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;}
+  .logo{font-family:var(--font-head);font-size:1.4rem;font-weight:800;letter-spacing:-.5px;}
+  .logo span{color:var(--accent);}
+  nav a{color:var(--muted);text-decoration:none;font-size:.9rem;margin-left:1.5rem;transition:color .2s;}
+  nav a:hover,nav a.active{color:var(--text);}
+  .admin-btn{margin-left:1.5rem;padding:.4rem 1rem;border-radius:6px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:.85rem;font-weight:600;cursor:pointer;border:none;}
+
+  /* PAGES */
+  .page{display:none;padding-top:64px;min-height:100vh;}
+  .page.active{display:block;}
+
+  /* HERO */
+  .hero{padding:5rem 2rem 3rem;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(79,142,247,.15),transparent);text-align:center;}
+  .hero h1{font-family:var(--font-head);font-size:clamp(2rem,5vw,3.5rem);font-weight:800;line-height:1.1;}
+  .hero h1 em{font-style:normal;color:var(--accent);}
+  .hero p{color:var(--muted);margin:.8rem auto 0;max-width:520px;font-size:1rem;}
+  .stats{display:flex;justify-content:center;gap:2rem;margin:2rem 0;flex-wrap:wrap;}
+  .stat{text-align:center;}
+  .stat strong{display:block;font-family:var(--font-head);font-size:1.6rem;color:var(--accent);}
+  .stat span{font-size:.8rem;color:var(--muted);}
+
+  /* SEARCH */
+  .search-wrap{max-width:500px;margin:0 auto 2rem;position:relative;}
+  .search-wrap input{width:100%;padding:.75rem 1rem .75rem 2.8rem;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:.95rem;outline:none;transition:border-color .2s;}
+  .search-wrap input:focus{border-color:var(--accent);}
+  .search-wrap svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--muted);}
+
+  /* SUBJECTS */
+  .section{padding:2rem;max-width:1200px;margin:0 auto;}
+  .section-title{font-family:var(--font-head);font-size:1.3rem;font-weight:700;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+  .section-title span{width:4px;height:1.2rem;border-radius:2px;background:var(--accent);display:inline-block;}
+  .subjects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;}
+  .subject-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+  .subject-card::before{content:'';position:absolute;inset:0;opacity:0;background:linear-gradient(135deg,var(--accent2)20,transparent 70%);transition:opacity .3s;}
+  .subject-card:hover{transform:translateY(-4px);border-color:var(--accent)60;}
+  .subject-card:hover::before{opacity:.08;}
+  .subject-icon{font-size:2rem;margin-bottom:.8rem;}
+  .subject-card h3{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:.3rem;}
+  .subject-card p{font-size:.8rem;color:var(--muted);}
+  .subject-card .count{position:absolute;top:1rem;right:1rem;background:var(--accent)20;color:var(--accent);font-size:.75rem;font-weight:600;padding:.2rem .5rem;border-radius:20px;}
+  .tag{display:inline-block;font-size:.7rem;padding:.2rem .5rem;border-radius:4px;margin-top:.5rem;}
+  .tag-arts{background:#7c3aed20;color:#a78bfa;}
+  .tag-lang{background:#05966920;color:#34d399;}
+  .tag-social{background:#d9770620;color:#fb923c;}
+
+  /* PDF LIST */
+  .back-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.5rem 1rem;cursor:pointer;margin-bottom:1.5rem;font-size:.85rem;color:var(--muted);transition:color .2s;}
+  .back-btn:hover{color:var(--text);}
+  .folder-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
+  .folder-icon{font-size:2.5rem;}
+  .folder-header h2{font-family:var(--font-head);font-size:1.5rem;font-weight:800;}
+  .folder-header p{color:var(--muted);font-size:.85rem;}
+  .pdf-list{display:flex;flex-direction:column;gap:.75rem;}
+  .pdf-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;transition:border-color .2s;}
+  .pdf-item:hover{border-color:var(--accent)50;}
+  .pdf-icon{font-size:1.8rem;flex-shrink:0;}
+  .pdf-info{flex:1;}
+  .pdf-info h4{font-size:.95rem;font-weight:600;margin-bottom:.2rem;}
+  .pdf-info p{font-size:.78rem;color:var(--muted);}
+  .pdf-actions{display:flex;gap:.5rem;}
+  .btn{padding:.45rem .9rem;border-radius:7px;font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+  .btn-view{background:var(--accent)20;color:var(--accent);}
+  .btn-view:hover{background:var(--accent);color:#fff;}
+  .btn-dl{background:var(--green)20;color:var(--green);}
+  .btn-dl:hover{background:var(--green);color:#fff;}
+  .btn-del{background:var(--red)20;color:var(--red);}
+  .btn-del:hover{background:var(--red);color:#fff;}
+
+  /* PDF MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:92vw;max-width:900px;height:88vh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp .3s ease;}
+  @keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .modal-head{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-head h3{font-family:var(--font-head);font-size:1rem;font-weight:700;}
+  .modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.3rem;line-height:1;}
+  .modal-close:hover{color:var(--text);}
+  .modal-body{flex:1;overflow:hidden;}
+  .modal-body iframe{width:100%;height:100%;border:none;}
+  .pdf-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;color:var(--muted);background:var(--bg3);}
+  .pdf-placeholder p{font-size:.9rem;}
+
+  /* ══ ADMIN LOGIN — 3 STEPS ══ */
+  .login-wrap{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:2rem;}
+  .login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:100%;max-width:420px;animation:slideUp .3s ease;}
+  .login-card h2{font-family:var(--font-head);font-size:1.6rem;font-weight:800;margin-bottom:.3rem;}
+  .login-card .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.5rem;}
+  .form-group{margin-bottom:1rem;}
+  .form-group label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;font-weight:500;}
+  .form-group input{width:100%;padding:.7rem 1rem;border-radius:9px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:.9rem;outline:none;transition:border-color .2s;}
+  .form-group input:focus{border-color:var(--accent);}
+  .btn-primary{width:100%;padding:.8rem;border-radius:9px;border:none;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;font-family:var(--font-head);transition:opacity .2s;margin-top:.5rem;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+  .btn-primary:hover:not(:disabled){opacity:.85;}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+  .alert{padding:.65rem 1rem;border-radius:8px;font-size:.82rem;margin-bottom:1rem;display:none;}
+  .alert-error{background:#ef444420;border:1px solid #ef444440;color:#fca5a5;}
+  .alert-success{background:#10b98120;border:1px solid #10b98140;color:#6ee7b7;}
+  .alert-info{background:#4f8ef720;border:1px solid #4f8ef740;color:#93c5fd;}
+  .lock-icon{font-size:2.5rem;margin-bottom:1rem;}
+  .step{display:none;}
+  .step.active{display:block;}
+  .step-indicator{display:flex;gap:.4rem;margin-bottom:1.5rem;}
+  .step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s;}
+  .step-dot.done{background:var(--green);}
+  .step-dot.current{background:var(--accent);}
+
+  /* OTP input */
+  .otp-row{display:flex;gap:.5rem;margin:.5rem 0 1rem;}
+  .otp-row input{flex:1;padding:.8rem .3rem;border-radius:9px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:1.4rem;font-weight:700;text-align:center;outline:none;transition:border-color .2s;font-family:var(--font-head);}
+  .otp-row input:focus{border-color:var(--accent);}
+  .resend-btn{background:none;border:none;color:var(--accent);font-size:.82rem;cursor:pointer;padding:0;margin-top:.3rem;}
+  .resend-btn:disabled{color:var(--muted);cursor:not-allowed;}
+  .countdown{color:var(--muted);font-size:.82rem;}
+
+  /* Forgot password */
+  .forgot-link{color:var(--accent);font-size:.8rem;cursor:pointer;background:none;border:none;display:block;margin-top:.5rem;text-align:right;}
+  .forgot-link:hover{text-decoration:underline;}
+
+  /* ADMIN DASHBOARD */
+  .admin-layout{display:flex;min-height:calc(100vh - 64px);}
+  .sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);padding:1.5rem 1rem;flex-shrink:0;}
+  .sidebar h3{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:.8rem;padding:0 .5rem;}
+  .sidebar-item{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;border-radius:9px;cursor:pointer;color:var(--muted);font-size:.88rem;transition:all .2s;margin-bottom:.2rem;}
+  .sidebar-item:hover,.sidebar-item.active{background:var(--card);color:var(--text);}
+  .sidebar-item.active{border-left:3px solid var(--accent);}
+  .admin-content{flex:1;padding:2rem;overflow-y:auto;}
+  .admin-content h2{font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:1.5rem;}
+  .admin-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+  .astat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;}
+  .astat .num{font-family:var(--font-head);font-size:2rem;font-weight:800;}
+  .astat .lbl{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+  .astat.blue .num{color:var(--accent);}
+  .astat.purple .num{color:#a78bfa;}
+  .astat.green .num{color:var(--green);}
+  .upload-form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;}
+  .upload-form h3{font-family:var(--font-head);font-weight:700;margin-bottom:1rem;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .form-row select,.admin-input{padding:.65rem 1rem;border-radius:9px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:.88rem;outline:none;width:100%;}
+  .dropzone{border:2px dashed var(--border);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:1rem;}
+  .dropzone:hover{border-color:var(--accent);}
+  .dropzone input{display:none;}
+  .dropzone p{color:var(--muted);font-size:.85rem;}
+  .dropzone strong{color:var(--accent);}
+  .file-list-preview{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.8rem;}
+  .file-preview-item{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:.5rem .8rem;display:flex;align-items:center;justify-content:space-between;font-size:.82rem;}
+  .file-preview-item .rm{background:none;border:none;color:var(--red);cursor:pointer;font-size:1rem;}
+  .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+  .table-head{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .table-head h3{font-family:var(--font-head);font-weight:700;font-size:.95rem;}
+  table{width:100%;border-collapse:collapse;}
+  th{padding:.75rem 1rem;text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border);}
+  td{padding:.8rem 1rem;font-size:.85rem;border-bottom:1px solid var(--border)80;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--bg)60;}
+  .badge{display:inline-block;padding:.2rem .55rem;border-radius:5px;font-size:.72rem;font-weight:600;}
+  .badge-blue{background:var(--accent)20;color:var(--accent);}
+  .badge-purple{background:#7c3aed20;color:#a78bfa;}
+  .badge-green{background:var(--green)20;color:var(--green);}
+  .badge-orange{background:#d9770620;color:#fb923c;}
+
+  /* SPINNER */
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:2rem;right:2rem;z-index:999;background:var(--card);border:1px solid var(--green)40;border-radius:10px;padding:.8rem 1.2rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text);transform:translateY(100px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.4);}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.error{border-color:var(--red)40;}
+
+  .empty-state{text-align:center;padding:3rem;color:var(--muted);font-size:.9rem;}
+  .empty-state .big{font-size:3rem;}
+  .subj-english{--color:#4f8ef7;}
+  .subj-polsci1{--color:#a78bfa;}
+  .subj-polsci2{--color:#818cf8;}
+  .subj-socio1{--color:#f59e0b;}
+  .subj-socio2{--color:#fb923c;}
+  .subj-hindi{--color:#34d399;}
+  .subj-hindlit{--color:#6ee7b7;}
+  .subject-card .subject-icon{color:var(--color,var(--accent));}
+  .subject-card .count{background:var(--color,var(--accent))20;color:var(--color,var(--accent));}
+
+  @media(max-width:640px){
+    .admin-layout{flex-direction:column;}
+    .sidebar{width:100%;}
+    .form-row{grid-template-columns:1fr;}
+    .pdf-actions{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">ARYU <span>Study Tool</span></div>
+  <div>
+    <a href="#" class="active" onclick="showPage('home',this)">Home</a>
+    <a href="#" onclick="showPage('subjects',this)">Subjects</a>
+    <button class="admin-btn" onclick="openAdminLogin()">⚙ Admin</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+  <div class="hero">
+    <h1><em>ARYU</em> Study Tool</h1>
+    <p>Your complete college study companion — browse subject-wise PDFs, view online, and download anytime.</p>
+    <div class="stats">
+      <div class="stat"><strong id="totalPdfs">0</strong><span>Total PDFs</span></div>
+      <div class="stat"><strong>7</strong><span>Subjects</span></div>
+      <div class="stat"><strong>Free</strong><span>Always Free</span></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span></span> Browse Subjects</div>
+    <div class="subjects-grid" id="homeSubjectsGrid"></div>
+  </div>
+</div>
+
+<!-- SUBJECTS PAGE -->
+<div id="subjects" class="page">
+  <div class="section">
+    <div class="section-title"><span></span> All Subjects</div>
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search PDFs or subjects..." oninput="filterSubjects()">
+    </div>
+    <div class="subjects-grid" id="subjectsGrid"></div>
+  </div>
+</div>
+
+<!-- FOLDER PAGE -->
+<div id="folderPage" class="page">
+  <div class="section">
+    <div class="back-btn" onclick="showPage('subjects',null)">← Back to Subjects</div>
+    <div class="folder-header">
+      <div class="folder-icon" id="folderIcon"></div>
+      <div><h2 id="folderTitle"></h2><p id="folderDesc"></p></div>
+    </div>
+    <div class="pdf-list" id="pdfList"></div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN LOGIN (3 STEPS) ══════════ -->
+<div id="adminLogin" class="page">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="lock-icon">🔐</div>
+      <h2>Admin Panel</h2>
+
+      <!-- Step Dots -->
+      <div class="step-indicator">
+        <div class="step-dot current" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+      </div>
+
+      <!-- STEP 1: Username & Password -->
+      <div class="step active" id="loginStep1">
+        <p class="sub">Enter your admin credentials</p>
+        <div class="alert alert-error" id="err1"></div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="adminUser" placeholder="Enter username" autocomplete="username"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPass" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')step1Next()"/>
+        </div>
+        <button class="btn-primary" id="btnStep1" onclick="step1Next()">Continue →</button>
+        <button class="forgot-link" onclick="showForgot()">Forgot Password?</button>
+      </div>
+
+      <!-- STEP 2: OTP sent, enter OTP -->
+      <div class="step" id="loginStep2">
+        <p class="sub">A 6-digit OTP has been sent to<br><strong style="color:var(--accent)">aryansidar.ss805@gmail.com</strong></p>
+        <div class="alert alert-error" id="err2"></div>
+        <div class="alert alert-success" id="suc2"></div>
+        <div class="alert alert-info" id="inf2"></div>
+        <label style="font-size:.8rem;color:var(--muted);font-weight:500;display:block;margin-bottom:.4rem">Enter OTP</label>
+        <div class="otp-row" id="otpRow">
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,0)" onkeydown="otpBack(event,0)"/>
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,1)" onkeydown="otpBack(event,1)"/>
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,2)" onkeydown="otpBack(event,2)"/>
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,3)" onkeydown="otpBack(event,3)"/>
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,4)" onkeydown="otpBack(event,4)"/>
+          <input type="text" maxlength="1" class="otp-digit" oninput="otpMove(this,5)" onkeydown="otpBack(event,5)"/>
+        </div>
+        <button class="btn-primary" id="btnStep2" onclick="step2Verify()">Verify OTP →</button>
+        <div style="margin-top:.8rem;display:flex;align-items:center;gap:.5rem">
+          <button class="resend-btn" id="resendBtn" onclick="resendOTP()" disabled>Resend OTP</button>
+          <span class="countdown" id="countdown"></span>
+        </div>
+        <button style="background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;margin-top:.5rem;display:block" onclick="goStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 3: Success -->
+      <div class="step" id="loginStep3">
+        <div style="text-align:center;padding:1rem 0">
+          <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+          <h3 style="font-family:var(--font-head);margin-bottom:.4rem">Login Successful!</h3>
+          <p style="color:var(--muted);font-size:.85rem">Redirecting to Admin Dashboard...</p>
+        </div>
+      </div>
+
+      <!-- FORGOT PASSWORD -->
+      <div class="step" id="forgotStep">
+        <p class="sub">Reset password OTP will be sent to<br><strong style="color:var(--accent)">aryansidar.ss805@gmail.com</strong></p>
+        <div class="alert alert-error" id="errForgot"></div>
+        <div class="alert alert-success" id="sucForgot"></div>
+        <div class="alert alert-info" id="infForgot">Password reset instructions will be sent to your registered admin email.</div>
+        <button class="btn-primary" id="btnForgot" onclick="sendForgotOTP()">📧 Send Reset OTP</button>
+        <button style="background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;margin-top:.8rem;display:block" onclick="goStep(1)">← Back to Login</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDash" class="page">
+  <div class="admin-layout">
+    <div class="sidebar">
+      <h3>Navigation</h3>
+      <div class="sidebar-item active" onclick="adminSection('upload',this)">📤 Upload PDF</div>
+      <div class="sidebar-item" onclick="adminSection('manage',this)">📁 Manage PDFs</div>
+      <div class="sidebar-item" onclick="adminSection('subjects',this)">📚 Subjects</div>
+      <br>
+      <div class="sidebar-item" onclick="doLogout()" style="color:var(--red)">🚪 Logout</div>
+    </div>
+    <div class="admin-content">
+
+      <!-- Upload -->
+      <div id="sec-upload">
+        <h2>📤 Upload PDF</h2>
+        <div class="upload-form">
+          <h3>Add New PDF</h3>
+          <div class="form-row">
+            <div class="form-group" style="margin:0">
+              <label>Select Subject</label>
+              <select id="uploadSubject" class="form-row select">
+                <option value="">-- Select Subject --</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>PDF Name</label>
+              <input type="text" id="uploadName" class="admin-input" placeholder="e.g. Chapter 1 Notes"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description (optional)</label>
+            <input type="text" id="uploadDesc" class="admin-input" placeholder="e.g. Semester 1, Unit 2"/>
+          </div>
+          <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" accept=".pdf" multiple onchange="handleFiles(this.files)"/>
+            <p>📄 <strong>Click to choose PDF</strong> or drag here</p>
+            <p style="margin-top:.4rem;font-size:.75rem">PDF files only • Multiple files supported</p>
+          </div>
+          <div class="file-list-preview" id="filePreview"></div>
+          <button class="btn-primary" onclick="uploadPDF()">⬆ Upload</button>
+        </div>
+      </div>
+
+      <!-- Manage -->
+      <div id="sec-manage" style="display:none">
+        <h2>📁 Manage All PDFs</h2>
+        <div class="admin-stats" id="adminStats"></div>
+        <div class="table-wrap">
+          <div class="table-head">
+            <h3>All PDFs</h3>
+            <select id="filterSubject" onchange="renderAdminTable()" style="padding:.4rem .7rem;border-radius:7px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:.82rem;">
+              <option value="">All Subjects</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>PDF Name</th><th>Subject</th><th>Description</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subjects -->
+      <div id="sec-subjects" style="display:none">
+        <h2>📚 Subjects Overview</h2>
+        <div class="subjects-grid" id="adminSubjectsGrid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PDF MODAL -->
+<div class="modal-overlay" id="pdfModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">PDF Viewer</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="pdf-placeholder">
+        <p>Loading...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ CONFIG ══
+// After deploying to Netlify, your functions will be at /.netlify/functions/
+// For local dev with netlify dev, same path works
+const API = window.location.hostname === 'localhost'
+  ? 'http://localhost:8888/.netlify/functions'
+  : '/.netlify/functions';
+
+// ══ DATA ══
+const SUBJECTS = [
+  {id:'english', name:'English Literature',  icon:'📖',cls:'subj-english',tag:'Arts',   tagcls:'tag-arts',  desc:'Fiction, Poetry, Drama & more'},
+  {id:'polsci1', name:'Political Science 1', icon:'⚖️',cls:'subj-polsci1',tag:'Social', tagcls:'tag-social',desc:'Political Theory & Concepts'},
+  {id:'polsci2', name:'Political Science 2', icon:'🏛️',cls:'subj-polsci2',tag:'Social', tagcls:'tag-social',desc:'Comparative & Indian Politics'},
+  {id:'socio1',  name:'Sociology Part 1',    icon:'👥',cls:'subj-socio1', tag:'Social', tagcls:'tag-social',desc:'Society, Culture & Institutions'},
+  {id:'socio2',  name:'Sociology Part 2',    icon:'🌐',cls:'subj-socio2', tag:'Social', tagcls:'tag-social',desc:'Indian Society & Change'},
+  {id:'hindi',   name:'Hindi',               icon:'🔤',cls:'subj-hindi',  tag:'Language',tagcls:'tag-lang', desc:'Hindi Grammar & Comprehension'},
+  {id:'hindlit', name:'Hindi Literature 1',  icon:'📜',cls:'subj-hindlit',tag:'Language',tagcls:'tag-lang', desc:'Kavya, Gadya & Natak'},
+];
+
+let pdfs = JSON.parse(localStorage.getItem('aryu_pdfs') || '[]');
+let pendingFiles = [];
+let currentFolder = null;
+let otpToken = null; // returned from backend
+let countdownTimer = null;
+
+function savePdfs(){localStorage.setItem('aryu_pdfs',JSON.stringify(pdfs));}
+
+// ══ PAGE ROUTER ══
+function showPage(id,link){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  if(link)link.classList.add('active');
+  if(id==='home')renderHomeGrid();
+  if(id==='subjects')renderSubjectsGrid();
+  if(id==='adminDash'){renderAdminStats();renderAdminTable();renderAdminSubjects();populateSelects();}
+}
+
+// ══ SUBJECTS ══
+function subjectCard(s,onclick){
+  const count=pdfs.filter(p=>p.subjectId===s.id).length;
+  return `<div class="subject-card ${s.cls}" onclick="${onclick}">
+    <div class="subject-icon">${s.icon}</div>
+    <div class="count">${count} PDF</div>
+    <h3>${s.name}</h3><p>${s.desc}</p>
+    <span class="tag ${s.tagcls}">${s.tag}</span>
+  </div>`;
+}
+function renderHomeGrid(){
+  document.getElementById('homeSubjectsGrid').innerHTML=SUBJECTS.map(s=>subjectCard(s,`openFolder('${s.id}')`)).join('');
+  document.getElementById('totalPdfs').textContent=pdfs.length;
+}
+function renderSubjectsGrid(){
+  document.getElementById('subjectsGrid').innerHTML=SUBJECTS.map(s=>subjectCard(s,`openFolder('${s.id}')`)).join('');
+}
+function filterSubjects(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const filtered=SUBJECTS.filter(s=>s.name.toLowerCase().includes(q)||pdfs.filter(p=>p.subjectId===s.id&&p.name.toLowerCase().includes(q)).length>0);
+  document.getElementById('subjectsGrid').innerHTML=filtered.map(s=>subjectCard(s,`openFolder('${s.id}')`)).join('');
+}
+
+// ══ FOLDER ══
+function openFolder(id){
+  const s=SUBJECTS.find(x=>x.id===id);
+  currentFolder=id;
+  document.getElementById('folderIcon').textContent=s.icon;
+  document.getElementById('folderTitle').textContent=s.name;
+  const myPdfs=pdfs.filter(p=>p.subjectId===id);
+  document.getElementById('folderDesc').textContent=`${myPdfs.length} PDF available`;
+  renderPdfList(id);
+  showPage('folderPage',null);
+}
+function renderPdfList(id){
+  const list=document.getElementById('pdfList');
+  const myPdfs=pdfs.filter(p=>p.subjectId===id);
+  if(!myPdfs.length){list.innerHTML=`<div class="empty-state"><div class="big">📭</div><p>No PDFs uploaded yet</p></div>`;return;}
+  list.innerHTML=myPdfs.map(p=>`
+    <div class="pdf-item">
+      <div class="pdf-icon">📄</div>
+      <div class="pdf-info"><h4>${p.name}</h4><p>${p.desc||'No description'} • ${p.date}</p></div>
+      <div class="pdf-actions">
+        <button class="btn btn-view" onclick="viewPDF('${p.id}','${p.name}')">👁 View</button>
+        <button class="btn btn-dl" onclick="downloadPDF('${p.id}','${p.name}')">⬇ Download</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══ PDF MODAL ══
+function viewPDF(id,name){
+  const p=pdfs.find(x=>x.id==id);
+  document.getElementById('modalTitle').textContent=name;
+  const body=document.getElementById('modalBody');
+  if(p&&p.dataUrl){
+    body.innerHTML=`<iframe src="${p.dataUrl}" style="width:100%;height:100%;border:none;"></iframe>`;
+  }else{
+    body.innerHTML=`<div class="pdf-placeholder"><p>📄 ${name}</p><p style="font-size:.75rem">Preview not available</p></div>`;
+  }
+  document.getElementById('pdfModal').classList.add('open');
+}
+function closeModal(){document.getElementById('pdfModal').classList.remove('open');}
+function downloadPDF(id,name){
+  const p=pdfs.find(x=>x.id==id);
+  if(p&&p.dataUrl){
+    const a=document.createElement('a');a.href=p.dataUrl;a.download=name+'.pdf';a.click();
+    toast('✅ Download started!');
+  }else{toast('ℹ️ File not available',true);}
+}
+
+// ══════════════════════════════════════════
+//  ADMIN LOGIN — 3 STEP OTP FLOW
+// ══════════════════════════════════════════
+function openAdminLogin(){
+  // Check if already logged in (session token in sessionStorage)
+  const st=sessionStorage.getItem('aryu_session');
+  if(st){
+    // Go straight to dashboard
+    showPage('adminDash',null);
+    return;
+  }
+  goStep(1);
+  showPage('adminLogin',null);
+}
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(n==='forgot'?'forgotStep':`loginStep${n}`).classList.add('active');
+  // Update dots
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById(`dot${i}`);
+    if(!d)continue;
+    d.className='step-dot';
+    if(i<n)d.classList.add('done');
+    else if(i==n)d.classList.add('current');
+  }
+}
+
+function showAlert(id,msg,show=true){
+  const el=document.getElementById(id);
+  el.textContent=msg;
+  el.style.display=show?'block':'none';
+}
+
+// STEP 1 — Validate credentials, then send OTP
+async function step1Next(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value.trim();
+  showAlert('err1','',false);
+
+  if(!u||!p){showAlert('err1','Please enter username and password.');return;}
+
+  const btn=document.getElementById('btnStep1');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> Sending OTP...';
+
+  try{
+    const res=await fetch(`${API}/send-otp`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        username:u,
+        password:p,
+        email:'aryansidar.ss805@gmail.com'
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){
+      showAlert('err1',data.error||'Failed to send OTP.');
+      btn.disabled=false;btn.innerHTML='Continue →';
+      return;
+    }
+    otpToken=data.token;
+    goStep(2);
+    startCountdown();
+    // Clear OTP inputs
+    document.querySelectorAll('.otp-digit').forEach(i=>i.value='');
+    document.querySelectorAll('.otp-digit')[0].focus();
+  }catch(e){
+    // If backend not deployed yet, allow demo login
+    if(u==='banita@123'&&p==='banita@123'){
+      otpToken='DEMO';
+      goStep(2);
+      startCountdown();
+      document.querySelectorAll('.otp-digit').forEach(i=>i.value='');
+      showAlert('inf2','Demo mode: Use OTP 123456');
+    }else{
+      showAlert('err1','Cannot reach server. Check your deployment.');
+    }
+    btn.disabled=false;btn.innerHTML='Continue →';
+  }
+}
+
+// STEP 2 — Verify OTP
+async function step2Verify(){
+  const digits=Array.from(document.querySelectorAll('.otp-digit')).map(i=>i.value);
+  const otp=digits.join('');
+  showAlert('err2','',false);
+  showAlert('suc2','',false);
+
+  if(otp.length!==6){showAlert('err2','Please enter all 6 digits.');return;}
+
+  const btn=document.getElementById('btnStep2');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> Verifying...';
+
+  // Demo mode
+  if(otpToken==='DEMO'){
+    if(otp==='123456'){
+      loginSuccess();
+    }else{
+      showAlert('err2','Incorrect OTP. Demo mode: use 123456');
+      btn.disabled=false;btn.innerHTML='Verify OTP →';
+    }
+    return;
+  }
+
+  try{
+    const u=document.getElementById('adminUser').value.trim();
+    const p=document.getElementById('adminPass').value.trim();
+    const res=await fetch(`${API}/verify-otp`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,password:p,otp,token:otpToken})
+    });
+    const data=await res.json();
+    if(!res.ok){
+      showAlert('err2',data.error||'Verification failed.');
+      btn.disabled=false;btn.innerHTML='Verify OTP →';
+      return;
+    }
+    sessionStorage.setItem('aryu_session',data.sessionToken);
+    loginSuccess();
+  }catch(e){
+    showAlert('err2','Cannot reach server.');
+    btn.disabled=false;btn.innerHTML='Verify OTP →';
+  }
+}
+
+function loginSuccess(){
+  clearInterval(countdownTimer);
+  goStep(3);
+  setTimeout(()=>{
+    showPage('adminDash',null);
+    populateSelects();
+  },1500);
+}
+
+// OTP input — auto move focus
+function otpMove(el,idx){
+  el.value=el.value.replace(/\D/,'');
+  const digits=document.querySelectorAll('.otp-digit');
+  if(el.value&&idx<5)digits[idx+1].focus();
+  if(digits[5].value)step2Verify();
+}
+function otpBack(e,idx){
+  if(e.key==='Backspace'){
+    const digits=document.querySelectorAll('.otp-digit');
+    if(!digits[idx].value&&idx>0)digits[idx-1].focus();
+  }
+}
+
+// Countdown + resend
+function startCountdown(){
+  let secs=60;
+  const btn=document.getElementById('resendBtn');
+  const cd=document.getElementById('countdown');
+  btn.disabled=true;
+  clearInterval(countdownTimer);
+  countdownTimer=setInterval(()=>{
+    secs--;
+    cd.textContent=`(${secs}s)`;
+    if(secs<=0){
+      clearInterval(countdownTimer);
+      btn.disabled=false;
+      cd.textContent='';
+    }
+  },1000);
+}
+
+async function resendOTP(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value.trim();
+  showAlert('inf2','Resending OTP...');
+  try{
+    const res=await fetch(`${API}/send-otp`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p,email:'aryansidar.ss805@gmail.com'})});
+    const data=await res.json();
+    if(res.ok){otpToken=data.token;showAlert('suc2','OTP resent successfully!');startCountdown();}
+    else showAlert('err2',data.error||'Failed to resend.');
+  }catch{
+    // demo
+    otpToken='DEMO';showAlert('inf2','Demo mode: Use OTP 123456');startCountdown();
+  }
+}
+
+// FORGOT PASSWORD
+function showForgot(){goStep('forgot');}
+async function sendForgotOTP(){
+  const btn=document.getElementById('btnForgot');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Sending...';
+  showAlert('errForgot','',false);
+  try{
+    const res=await fetch(`${API}/send-otp`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'aryansidar.ss805@gmail.com',forgotPassword:true})});
+    const data=await res.json();
+    if(res.ok){
+      showAlert('sucForgot','✅ Reset OTP sent to aryansidar.ss805@gmail.com. Please contact admin to reset password.');
+    }else{showAlert('errForgot',data.error||'Failed.');}
+  }catch{
+    showAlert('sucForgot','✅ (Demo) Reset email would be sent to aryansidar.ss805@gmail.com');
+  }
+  btn.disabled=false;btn.innerHTML='📧 Send Reset OTP';
+}
+
+// LOGOUT
+function doLogout(){
+  sessionStorage.removeItem('aryu_session');
+  showPage('home',document.querySelector('nav a'));
+  toast('👋 Logged out successfully');
+}
+
+// ══ ADMIN DASHBOARD ══
+function adminSection(sec,el){
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  if(el)el.classList.add('active');
+  ['upload','manage','subjects'].forEach(s=>{document.getElementById('sec-'+s).style.display=s===sec?'block':'none';});
+  if(sec==='manage'){renderAdminStats();renderAdminTable();}
+  if(sec==='subjects')renderAdminSubjects();
+}
+function populateSelects(){
+  const opts=SUBJECTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  const el1=document.getElementById('uploadSubject');
+  const el2=document.getElementById('filterSubject');
+  if(el1)el1.innerHTML='<option value="">-- Select Subject --</option>'+opts;
+  if(el2)el2.innerHTML='<option value="">All Subjects</option>'+opts;
+}
+
+// File handling
+function handleFiles(files){
+  pendingFiles=[...files];
+  const preview=document.getElementById('filePreview');
+  preview.innerHTML=pendingFiles.map((f,i)=>`
+    <div class="file-preview-item">📄 ${f.name} <span style="color:var(--muted)">${(f.size/1024).toFixed(1)} KB</span>
+    <button class="rm" onclick="removeFile(${i})">✕</button></div>`).join('');
+}
+function removeFile(i){
+  pendingFiles.splice(i,1);
+  const preview=document.getElementById('filePreview');
+  preview.innerHTML=pendingFiles.map((f,j)=>`
+    <div class="file-preview-item">📄 ${f.name} <span style="color:var(--muted)">${(f.size/1024).toFixed(1)} KB</span>
+    <button class="rm" onclick="removeFile(${j})">✕</button></div>`).join('');
+}
+
+function uploadPDF(){
+  const subjectId=document.getElementById('uploadSubject').value;
+  const name=document.getElementById('uploadName').value.trim();
+  const desc=document.getElementById('uploadDesc').value.trim();
+  if(!subjectId){toast('⚠️ Please select a subject!',true);return;}
+  if(!name){toast('⚠️ Please enter PDF name!',true);return;}
+  if(!pendingFiles.length){toast('⚠️ No file selected!',true);return;}
+  let done=0;
+  pendingFiles.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      pdfs.push({
+        id:Date.now()+Math.random(),
+        subjectId,
+        name:name+(pendingFiles.length>1?` (${done+1})`:''),
+        desc,date:new Date().toLocaleDateString('en-IN'),
+        dataUrl:e.target.result,size:(file.size/1024).toFixed(1)+' KB'
+      });
+      done++;
+      if(done===pendingFiles.length){
+        savePdfs();pendingFiles=[];
+        document.getElementById('filePreview').innerHTML='';
+        document.getElementById('uploadName').value='';
+        document.getElementById('uploadDesc').value='';
+        toast(`✅ ${done} PDF uploaded successfully!`);
+        renderAdminStats();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+const CMAP={'english':'badge-blue','polsci1':'badge-purple','polsci2':'badge-purple','socio1':'badge-orange','socio2':'badge-orange','hindi':'badge-green','hindlit':'badge-green'};
+function renderAdminTable(){
+  const filter=document.getElementById('filterSubject')?.value||'';
+  const rows=pdfs.filter(p=>!filter||p.subjectId===filter);
+  const tbody=document.getElementById('adminTableBody');
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">No PDFs found</td></tr>`;return;}
+  tbody.innerHTML=rows.map(p=>{
+    const s=SUBJECTS.find(x=>x.id===p.subjectId);
+    return `<tr>
+      <td>📄 ${p.name}</td>
+      <td><span class="badge ${CMAP[p.subjectId]||'badge-blue'}">${s?s.icon+' '+s.name:p.subjectId}</span></td>
+      <td style="color:var(--muted)">${p.desc||'—'}</td>
+      <td style="color:var(--muted)">${p.date}</td>
+      <td>
+        <button class="btn btn-view" style="margin-right:.3rem" onclick="viewPDF('${p.id}','${p.name}')">👁</button>
+        <button class="btn btn-dl" style="margin-right:.3rem" onclick="downloadPDF('${p.id}','${p.name}')">⬇</button>
+        <button class="btn btn-del" onclick="deletePDF('${p.id}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function deletePDF(id){
+  if(!confirm('Are you sure you want to delete this PDF?'))return;
+  pdfs=pdfs.filter(p=>p.id!=id);
+  savePdfs();renderAdminTable();renderAdminStats();
+  if(currentFolder)renderPdfList(currentFolder);
+  toast('🗑️ PDF deleted successfully');
+}
+function renderAdminStats(){
+  const el=document.getElementById('adminStats');
+  if(!el)return;
+  el.innerHTML=[
+    {lbl:'Total PDFs',num:pdfs.length,cls:'blue'},
+    {lbl:'Subjects',num:SUBJECTS.length,cls:'purple'},
+    {lbl:'Uploads Today',num:pdfs.filter(p=>p.date===new Date().toLocaleDateString('en-IN')).length,cls:'green'},
+  ].map(s=>`<div class="astat ${s.cls}"><div class="num">${s.num}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+}
+function renderAdminSubjects(){
+  const el=document.getElementById('adminSubjectsGrid');
+  if(!el)return;
+  el.innerHTML=SUBJECTS.map(s=>{
+    const cnt=pdfs.filter(p=>p.subjectId===s.id).length;
+    return `<div class="subject-card ${s.cls}">
+      <div class="subject-icon">${s.icon}</div>
+      <div class="count">${cnt} PDF</div>
+      <h3>${s.name}</h3><p>${s.desc}</p>
+      <span class="tag ${s.tagcls}">${s.tag}</span>
+    </div>`;
+  }).join('');
+}
+
+// TOAST
+function toast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(err?' error':'');
+  setTimeout(()=>{t.className='toast';},3000);
+}
+
+// INIT
+renderHomeGrid();
+renderSubjectsGrid();
+</script>
+</body>
+</html>
